@@ -44,7 +44,7 @@
   // da telefono, la pagina porta direttamente allo store (aggiungi ?noredirect
   // all'indirizzo per vedere comunque la pagina).
   (function () {
-    var LIVE = { play: false, apple: false };
+    var LIVE = { play: false, apple: true };
     var links = {
       play: 'https://play.google.com/store/apps/details?id=com.fcaimi.gomitolo',
       apple: 'https://apps.apple.com/app/id6835828234'
@@ -170,15 +170,18 @@
   // Attiva i pulsanti degli store quando l'app è online (vedi sopra).
   (function () {
     var s = window.GOMITOLO_STORES; if (!s) return;
-    var any = false;
+    var any = 0, total = 0;
     [['play', 'store-play', 'Google Play', 'Scarica su'], ['apple', 'store-apple', 'App Store', 'Scarica da']].forEach(function (x) {
+      total++;
       if (!s.live[x[0]]) return;
       var a = document.getElementById(x[1]); if (!a) return;
       a.href = s.links[x[0]]; a.removeAttribute('aria-disabled'); a.removeAttribute('role');
-      a.querySelector('small').textContent = x[3]; any = true;
+      a.querySelector('small').textContent = x[3]; any++;
     });
+    // Nota sotto i pulsanti: sparisce solo quando sono online tutti e due gli store.
     var note = document.getElementById('stores-note');
-    if (any && note) note.hidden = true;
+    if (note && any === total) note.hidden = true;
+    else if (note && any > 0) note.textContent = 'La versione per ' + (s.live.apple ? 'Android' : 'iPhone e iPad') + ' arriverà a breve.';
   })();
 
   // Slideshow automatico: ogni pochi secondi passa alla schermata successiva
