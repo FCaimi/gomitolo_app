@@ -46,8 +46,10 @@
   (function () {
     var LIVE = { play: false, apple: true };
     var links = {
-      play: 'https://play.google.com/store/apps/details?id=com.fcaimi.gomitolo',
-      apple: 'https://apps.apple.com/app/id6835828234'
+      play: 'https://play.google.com/store/apps/details?id=com.fcaimi.gomitolo&hl=it',
+      // Con il codice del paese (/it/): senza, Apple apre lo store di default e
+      // l'app (solo italiana) risulta "non trovata".
+      apple: 'https://apps.apple.com/it/app/gomitolo-puzzle-di-parole/id6835828234'
     };
     window.GOMITOLO_STORES = { live: LIVE, links: links };
     try {
@@ -96,13 +98,22 @@
   .rail img { display:block; width:100%; height:auto; border-radius:22px; border:1px solid var(--line);
               box-shadow:0 10px 28px rgba(43,31,26,.18); background:var(--card); }
 
-  .stores { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin:1.25rem 0 .4rem; }
-  .store { display:inline-flex; flex-direction:column; align-items:flex-start; justify-content:center; min-width:12.5rem; min-height:3.4rem;
-           padding:.55rem 1.1rem; border-radius:14px; text-decoration:none; background:var(--btn); color:var(--btnfg); }
-  .store small { font-size:.72rem; opacity:.85; line-height:1.1; }
-  .store b { font-size:1.1rem; line-height:1.25; }
-  .store[aria-disabled="true"] { background:var(--off); color:var(--offfg); border:1px dashed var(--line); cursor:default; pointer-events:none; }
-  .store:not([aria-disabled="true"]):hover { filter:brightness(1.06); }
+  /* Badge ufficiali degli store (assets/badges), mostrati senza modifiche quando lo store è online.
+     Finché non lo è, al loro posto c'è un segnaposto "In arrivo" della stessa altezza (3rem). */
+  .stores { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; align-items:center; margin:1.25rem 0 .4rem; }
+  .store { display:inline-flex; align-items:center; justify-content:center; height:3rem; border-radius:8px; text-decoration:none; }
+  .store .ph { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; height:100%; min-width:10rem;
+               padding:0 1.1rem; border-radius:8px; background:var(--off); color:var(--offfg); border:1px dashed var(--line); }
+  .store .ph small { font-size:.72rem; line-height:1.1; }
+  .store .ph b { font-size:1.05rem; line-height:1.25; }
+  .store img { display:none; }
+  .store.live img { display:block; height:3rem; width:auto; }
+  /* Il PNG di Google ha un margine di circa il 23% in alto e in basso: lo si compensa
+     perché il badge visibile sia alto come quello di Apple. */
+  .store.live img.gp { height:3.906rem; margin:-.453rem 0; }
+  .store.live .ph { display:none; }
+  .store[aria-disabled="true"] { cursor:default; pointer-events:none; }
+  .store.live:hover { filter:brightness(1.08); }
   .store:focus-visible { outline:3px solid var(--coral); outline-offset:3px; }
   .note { color:var(--muted); font-size:.9rem; margin:0; }
 
@@ -140,8 +151,8 @@
   </div>
 
   <div class="stores">
-    <a class="store" id="store-play" href="#" aria-disabled="true" role="link"><small>In arrivo su</small><b>Google Play</b></a>
-    <a class="store" id="store-apple" href="#" aria-disabled="true" role="link"><small>In arrivo su</small><b>App Store</b></a>
+    <a class="store" id="store-play" href="#" aria-disabled="true" role="link"><span class="ph"><small>In arrivo su</small><b>Google Play</b></span><img class="gp" src="assets/badges/google-play-it.png" width="646" height="250" alt="Disponibile su Google Play"></a>
+    <a class="store" id="store-apple" href="#" aria-disabled="true" role="link"><span class="ph"><small>In arrivo su</small><b>App Store</b></span><img src="assets/badges/app-store-it.svg" width="120" height="40" alt="Scarica su App Store"></a>
   </div>
   <p class="note" id="stores-note">Gomitolo è in fase di prova: presto sarà disponibile sugli store.</p>
 
@@ -164,6 +175,7 @@
     <a href="support.html">Supporto</a>
   </nav>
   <div>© 2026 Gomitolo · Per giocatori dai 16 anni in su</div>
+  <div style="margin-top:.4rem;font-size:.85rem">App Store è un marchio di servizio di Apple Inc. Google Play e il logo Google Play sono marchi di Google LLC.</div>
 </footer>
 
 <script>
@@ -171,12 +183,12 @@
   (function () {
     var s = window.GOMITOLO_STORES; if (!s) return;
     var any = 0, total = 0;
-    [['play', 'store-play', 'Google Play', 'Scarica su'], ['apple', 'store-apple', 'App Store', 'Scarica da']].forEach(function (x) {
+    [['play', 'store-play'], ['apple', 'store-apple']].forEach(function (x) {
       total++;
       if (!s.live[x[0]]) return;
       var a = document.getElementById(x[1]); if (!a) return;
       a.href = s.links[x[0]]; a.removeAttribute('aria-disabled'); a.removeAttribute('role');
-      a.querySelector('small').textContent = x[3]; any++;
+      a.className += ' live'; any++;
     });
     // Nota sotto i pulsanti: sparisce solo quando sono online tutti e due gli store.
     var note = document.getElementById('stores-note');
